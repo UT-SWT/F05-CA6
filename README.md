@@ -1,50 +1,50 @@
-# تمرین ششم: برنامه فهرست کارها
+# Exercise 6: To-Do List Application
 
-این پروژه یک برنامه محلی با Java 17 و Spring Boot 3 است. رابط کاربری فارسی و API هر دو از یک سرور ارائه می‌شوند و داده‌ها فقط در حافظه نگهداری می‌شوند؛ بنابراین با خاموش شدن سرور، فهرست خالی خواهد شد.
+This project is a local application built with Java 17 and Spring Boot 3. Both the Persian user interface and the API are served from the same server, and data is stored only in memory—so shutting down the server will clear the list.
 
-## پیش‌نیازها
+## Prerequisites
 
-- JDK 17 نصب باشد و دستورهای `java -version` و `javac -version` نسخه 17 را نشان دهند.
-- مرورگر Google Chrome نصب باشد.
-- Postman نصب باشد.
-- برای اولین اجرا اتصال اینترنت لازم است تا Maven و وابستگی‌های پروژه دریافت شوند. Selenium Manager نیز ممکن است در اولین اجرای تست برای دریافت ChromeDriver به اینترنت نیاز داشته باشد.
+- JDK 17 is installed, and `java -version` and `javac -version` report version 17.
+- Google Chrome is installed.
+- Postman is installed.
+- An internet connection is required for the first run so Maven and the project dependencies can be downloaded. Selenium Manager may also need internet access on the first test run to download ChromeDriver.
 
-Maven لازم نیست جداگانه نصب شود؛ فایل‌های Maven Wrapper داخل مخزن قرار دارند.
+Maven does not need to be installed separately; the Maven Wrapper files are included in the repository.
 
-## اجرای برنامه
+## Running the Application
 
-ترمینال اول را در پوشه اصلی پروژه باز کنید و سرور را اجرا کنید. این ترمینال باید تا پایان بررسی‌ها باز بماند.
+Open the first terminal in the project root directory and start the server. Keep this terminal open until all checks are finished.
 
-| سیستم‌عامل | فرمان |
+| Operating System | Command |
 | --- | --- |
-| لینوکس و macOS | `./mvnw spring-boot:run` |
-| ویندوز، PowerShell | `.\mvnw.cmd spring-boot:run` |
+| Linux and macOS | `./mvnw spring-boot:run` |
+| Windows (PowerShell) | `.\mvnw.cmd spring-boot:run` |
 
-پس از بالا آمدن برنامه، صفحه را در نشانی زیر باز کنید:
+Once the application is up, open the page at:
 
 `http://localhost:8080`
 
-## مسیرهای API
+## API Endpoints
 
-### دریافت صفحه
+### Get Page
 
-- روش: `GET`
-- نشانی: `http://localhost:8080/`
-- پاسخ: صفحه فهرست کارها با وضعیت `200`.
+- Method: `GET`
+- URL: `http://localhost:8080/`
+- Response: The to-do list page with status `200`.
 
-### دریافت همه کارها
+### Get All Tasks
 
-- روش: `GET`
-- نشانی: `http://localhost:8080/tasks`
-- پاسخ: وضعیت `200` و آرایه JSON. در شروع برنامه آرایه خالی (`[]`) برگردانده می‌شود.
+- Method: `GET`
+- URL: `http://localhost:8080/tasks`
+- Response: Status `200` and a JSON array. An empty array (`[]`) is returned at startup.
 
-### افزودن کار
+### Add Task
 
-- روش: `POST`
-- نشانی: `http://localhost:8080/tasks`
-- در Postman نوع بدنه را `raw` و قالب را `JSON` انتخاب کنید.
+- Method: `POST`
+- URL: `http://localhost:8080/tasks`
+- In Postman, select `raw` for the body type and `JSON` for the format.
 
-نمونه بدنه معتبر:
+Example valid body:
 
 ```json
 {
@@ -52,9 +52,9 @@ Maven لازم نیست جداگانه نصب شود؛ فایل‌های Maven W
 }
 ```
 
-پاسخ موفق، وضعیت `201` و شیء کار ساخته‌شده شامل `id` و `title` است. فاصله‌های ابتدا و انتهای عنوان حذف می‌شوند. عنوان تکراری مجاز است.
+A successful response returns status `201` and the created task object containing `id` and `title`. Leading and trailing whitespace in the title is trimmed. Duplicate titles are allowed.
 
-نمونه بدنه نامعتبر برای بررسی پاسخ خطا:
+Example invalid body for testing error responses:
 
 ```json
 {
@@ -62,7 +62,7 @@ Maven لازم نیست جداگانه نصب شود؛ فایل‌های Maven W
 }
 ```
 
-عنوان خالی، عنوانی که فقط از فاصله تشکیل شده باشد، عنوانِ غایب یا مقداری که رشته نباشد با وضعیت `400` و پاسخ زیر رد می‌شود و فهرست را تغییر نمی‌دهد:
+An empty title, a whitespace-only title, a missing title, or a non-string value is rejected with status `400` and the following response, without modifying the list:
 
 ```json
 {
@@ -70,12 +70,12 @@ Maven لازم نیست جداگانه نصب شود؛ فایل‌های Maven W
 }
 ```
 
-### حذف کار
+### Delete Task
 
-- روش: `DELETE`
-- نشانی نمونه: `http://localhost:8080/tasks/1`
-- در صورت حذف موفق، پاسخ `204` و بدون بدنه است.
-- اگر شناسه عددی در فهرست وجود نداشته باشد، پاسخ `404` به شکل زیر است:
+- Method: `DELETE`
+- Example URL: `http://localhost:8080/tasks/1`
+- On successful deletion, the response is `204` with no body.
+- If the numeric ID does not exist in the list, the response is `404` as follows:
 
 ```json
 {
@@ -83,40 +83,40 @@ Maven لازم نیست جداگانه نصب شود؛ فایل‌های Maven W
 }
 ```
 
-شناسه‌ها از 1 شروع می‌شوند و افزایشی هستند؛ حذف یک کار باعث استفاده دوباره از شناسه آن نمی‌شود.
+IDs start at 1 and increment sequentially; deleting a task does not reuse its ID.
 
-## بررسی با Postman و مرورگر
+## Verifying with Postman and Browser
 
-1. سرور را در ترمینال اول اجرا کنید و باز نگه دارید.
-2. سه مسیر API (`GET /tasks`، `POST /tasks` و `DELETE /tasks/{id}`) را در Postman بررسی کنید. برای POST از بدنه JSON استفاده کنید.
-3. صفحه را باز یا تازه‌سازی کنید تا تغییراتی که از Postman انجام شده‌اند دریافت شوند.
-4. در مرورگر یک کار اضافه و سپس همان کار را حذف کنید. فهرست مرورگر و Postman به همان داده‌های داخل سرور متصل‌اند.
+1. Start the server in the first terminal and keep it open.
+2. Test the three API endpoints (`GET /tasks`, `POST /tasks`, and `DELETE /tasks/{id}`) in Postman. Use a JSON body for `POST`.
+3. Open or refresh the page to pick up changes made from Postman.
+4. Add a task in the browser and then delete that same task. The browser and Postman lists are connected to the same in-server data.
 
-## تست مرورگر با Selenium
+## Browser Testing with Selenium
 
-فایل آماده‌شده برای نوشتن تست:
+Prepared file for writing the test:
 
 `src/test/java/todo/TaskUiTest.java`
 
-راه‌اندازی `ChromeDriver`، ساخت `WebDriverWait` پنج‌ثانیه‌ای و بستن مرورگر آماده است. بدنه تست را دانشجو باید در محل مشخص‌شده بنویسد: باز کردن صفحه، افزودن کار، بررسی نتیجه، حذف همان کار و بررسی نتیجه حذف.
+Setting up `ChromeDriver`, creating a 5-second `WebDriverWait`, and closing the browser are already provided. The student must write the test body in the designated location: opening the page, adding a task, verifying the result, deleting the same task, and verifying the deletion result.
 
-پس از نوشتن تست، در ترمینال دوم و از پوشه اصلی پروژه اجرا کنید:
+After writing the test, run it in a second terminal from the project root directory:
 
-| سیستم‌عامل | فرمان |
+| Operating System | Command |
 | --- | --- |
-| لینوکس و macOS | `./mvnw test` |
-| ویندوز، PowerShell | `.\mvnw.cmd test` |
+| Linux and macOS | `./mvnw test` |
+| Windows (PowerShell) | `.\mvnw.cmd test` |
 
-برای بررسی کامپایل اولیه کدهای تست، بدون اجرای تست مرورگر، از این فرمان استفاده کنید:
+To run an initial compilation check of the test code without executing the browser test, use:
 
 ```bash
 ./mvnw test-compile
 ```
 
-در ویندوز:
+On Windows:
 
 ```powershell
 .\mvnw.cmd test-compile
 ```
 
-**نکته:** تا وقتی متد `@Test` را اضافه نکرده‌اید، تست مرورگر اجرا نمی‌شود. تست باید بعد از اجرای سرور و در حالی اجرا شود که سرور همچنان روشن است.
+**Note:** The browser test will not run until you add the `@Test` method. The test must be run after starting the server and while the server is still running.
